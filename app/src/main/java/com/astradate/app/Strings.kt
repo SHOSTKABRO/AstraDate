@@ -1,0 +1,178 @@
+package com.astradate.app
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.util.Locale
+
+// Текущий язык: "ru", "uk" или "en". Когда он меняется, все тексты на экране обновляются сами.
+var AppLang by mutableStateOf("ru")
+
+fun initialLang(context: Context): String {
+    val saved = context.getSharedPreferences("astradate", Context.MODE_PRIVATE).getString("lang", null)
+    if (saved != null) return saved
+    return when (Locale.getDefault().language) { "ru" -> "ru"; "uk" -> "uk"; else -> "en" }
+}
+
+fun setLang(context: Context, lang: String) {
+    AppLang = lang
+    context.getSharedPreferences("astradate", Context.MODE_PRIVATE).edit().putString("lang", lang).apply()
+}
+
+fun nextLang(lang: String) = when (lang) { "ru" -> "uk"; "uk" -> "en"; else -> "ru" }
+
+// Перевод: ключом служит русский текст. Если перевода нет, показывается русский.
+// Шаблоны: %s подставляет текст, %d число.
+fun tr(ru: String, vararg args: Any?): String {
+    val t = TEXTS[ru]
+    val text = when (AppLang) { "uk" -> t?.first; "en" -> t?.second; else -> null } ?: ru
+    return if (args.isEmpty()) text else String.format(text, *args)
+}
+
+private val TEXTS: Map<String, Pair<String, String>> = mapOf(
+    "ТВОЙ САЙТ ЗНАКОМСТВ" to Pair("ТВІЙ САЙТ ЗНАЙОМСТВ", "YOUR DATING SITE"),
+    "Сообщения исчезают через 7 дней" to Pair("Повідомлення зникають через 7 днів", "Messages disappear after 7 days"),
+    "Сообщение" to Pair("Повідомлення", "Message"),
+    "Вам поставили симпатию" to Pair("Вам поставили симпатію", "Someone liked you"),
+    "Новая взаимная симпатия!" to Pair("Нова взаємна симпатія!", "New mutual like!"),
+    "Новое сообщение" to Pair("Нове повідомлення", "New message"),
+    "Вы" to Pair("Ви", "You"),
+    "Женщина" to Pair("Жінка", "Woman"),
+    "Мужчина" to Pair("Чоловік", "Man"),
+    "Намасте, %s" to Pair("Намасте, %s", "Namaste, %s"),
+    "Не получилось посчитать карту. Проверьте данные рождения." to Pair("Не вдалося порахувати карту. Перевірте дані народження.", "Couldn't calculate the chart. Check your birth details."),
+    "Луна в %s · Лагна в %s" to Pair("Місяць у %s · Лагна у %s", "Moon in %s · Ascendant in %s"),
+    "Нажмите на карту, чтобы увеличить" to Pair("Натисніть на карту, щоб збільшити", "Tap the chart to enlarge"),
+    "Мои ссылки (их увидят только пары)" to Pair("Мої посилання (їх побачать лише пари)", "My links (only your matches can see them)"),
+    "Найти пару" to Pair("Знайти пару", "Find a match"),
+    "Изменить данные" to Pair("Змінити дані", "Edit details"),
+    "пар нашли взаимную симпатию" to Pair("пар знайшли взаємну симпатію", "pairs found a mutual like"),
+    "Загрузка…" to Pair("Завантаження…", "Loading…"),
+    "Вы посмотрели всех" to Pair("Ви переглянули всіх", "You've seen everyone"),
+    "Смотреть заново" to Pair("Дивитися знову", "Start over"),
+    "Совместимость %d%%" to Pair("Сумісність %d%%", "Compatibility %d%%"),
+    "Дальше" to Pair("Далі", "Next"),
+    "Симпатия" to Pair("Симпатія", "Like"),
+    "Моя карта" to Pair("Моя карта", "My chart"),
+    "Мои пары" to Pair("Мої пари", "My matches"),
+    "Сообщения" to Pair("Повідомлення", "Messages"),
+    "Выйти" to Pair("Вийти", "Sign out"),
+    "Взаимная симпатия!" to Pair("Взаємна симпатія!", "It's a match!"),
+    "Теперь вам открыты ссылки и переписка" to Pair("Тепер вам відкриті посилання та листування", "Links and chat are now unlocked"),
+    "Загружаем ссылки…" to Pair("Завантажуємо посилання…", "Loading links…"),
+    "Ссылок нет" to Pair("Посилань немає", "No links"),
+    "Написать сообщение" to Pair("Написати повідомлення", "Send a message"),
+    "Смотреть дальше" to Pair("Дивитися далі", "Keep browsing"),
+    "Писать можно, когда есть взаимная симпатия" to Pair("Писати можна, коли є взаємна симпатія", "You can chat once you have a mutual like"),
+    "Разорвать пару?" to Pair("Розірвати пару?", "End this match?"),
+    "Отменить симпатию?" to Pair("Скасувати симпатію?", "Cancel your like?"),
+    "Отклонить симпатию?" to Pair("Відхилити симпатію?", "Decline this like?"),
+    "Да" to Pair("Так", "Yes"),
+    "Нет" to Pair("Ні", "No"),
+    "Ваши пары" to Pair("Ваші пари", "Your matches"),
+    "Пока нет взаимных симпатий" to Pair("Поки немає взаємних симпатій", "No mutual likes yet"),
+    "Вы поставили симпатию" to Pair("Ви поставили симпатію", "You liked"),
+    "Симпатия в ответ" to Pair("Симпатія у відповідь", "Like back"),
+    "Назад" to Pair("Назад", "Back"),
+    "друг" to Pair("друже", "friend"),
+    "Ошибка базы: %s" to Pair("Помилка бази: %s", "Database error: %s"),
+    "Загрузка… Проверьте интернет." to Pair("Завантаження… Перевірте інтернет.", "Loading… Check your internet."),
+    "Подождите…" to Pair("Зачекайте…", "Please wait…"),
+    "Не получилось: %s" to Pair("Не вийшло: %s", "Failed: %s"),
+    "Google вернул неизвестный ответ" to Pair("Google повернув невідому відповідь", "Google returned an unknown response"),
+    "Вход через Google не получился: %s" to Pair("Вхід через Google не вдався: %s", "Google sign-in failed: %s"),
+    "Введите почту и пароль не короче 6 знаков" to Pair("Введіть пошту та пароль не коротший за 6 символів", "Enter your email and a password of at least 6 characters"),
+    "Найдите свою космическую пару по лунным накшатрам" to Pair("Знайдіть свою космічну пару за місячними накшатрами", "Find your cosmic match by lunar nakshatras"),
+    "Войти через Google" to Pair("Увійти через Google", "Sign in with Google"),
+    "или по почте" to Pair("або через пошту", "or with email"),
+    "Почта" to Pair("Пошта", "Email"),
+    "Пароль" to Pair("Пароль", "Password"),
+    "Войти" to Pair("Увійти", "Sign in"),
+    "Создать новый аккаунт" to Pair("Створити новий акаунт", "Create a new account"),
+    "Заполните имя, пол и город" to Pair("Заповніть ім'я, стать і місто", "Fill in your name, gender and city"),
+    "Выберите дату рождения" to Pair("Оберіть дату народження", "Choose your date of birth"),
+    "Регистрация только с 18 лет" to Pair("Реєстрація лише з 18 років", "You must be 18 or older"),
+    "Выберите время рождения" to Pair("Оберіть час народження", "Choose your time of birth"),
+    "Сохраняем…" to Pair("Зберігаємо…", "Saving…"),
+    "Не сохранилось: %s" to Pair("Не збереглося: %s", "Couldn't save: %s"),
+    "Расскажите о себе" to Pair("Розкажіть про себе", "Tell us about yourself"),
+    "Ваши данные" to Pair("Ваші дані", "Your details"),
+    "Имя" to Pair("Ім'я", "Name"),
+    "Дата рождения" to Pair("Дата народження", "Date of birth"),
+    "Время рождения" to Pair("Час народження", "Time of birth"),
+    "Страна рождения" to Pair("Країна народження", "Country of birth"),
+    "Город рождения" to Pair("Місто народження", "City of birth"),
+    "Ссылки (каждая с новой строки)" to Pair("Посилання (кожне з нового рядка)", "Links (one per line)"),
+    "Сохранить" to Pair("Зберегти", "Save"),
+    "Отмена" to Pair("Скасувати", "Cancel"),
+    "Города: GeoNames (CC BY 4.0)" to Pair("Міста: GeoNames (CC BY 4.0)", "Cities: GeoNames (CC BY 4.0)"),
+    "Страна" to Pair("Країна", "Country"),
+    "Загрузка городов…" to Pair("Завантаження міст…", "Loading cities…"),
+    "Город (или ближайший)" to Pair("Місто (або найближче)", "City (or the nearest one)"),
+    "%s · %s чел." to Pair("%s · %s ос.", "%s · %s people"),
+    "Закрыть" to Pair("Закрити", "Close"),
+    "Поиск" to Pair("Пошук", "Search"),
+    "Ошибка чата: %s" to Pair("Помилка чату: %s", "Chat error: %s"),
+    "Не отправилось: %s" to Pair("Не надіслалося: %s", "Couldn't send: %s"),
+    "Пожаловаться и заблокировать" to Pair("Поскаржитись і заблокувати", "Report and block"),
+    "Что случилось?" to Pair("Що сталося?", "What happened?"),
+    "Человек пропадёт у вас, а переписка закроется. Жалобу увидит администратор." to Pair("Людина зникне у вас, а листування закриється. Скаргу побачить адміністратор.", "This person will disappear for you and the chat will close. An administrator will see the report."),
+    "Спам или реклама" to Pair("Спам або реклама", "Spam or ads"),
+    "Оскорбления или угрозы" to Pair("Образи або погрози", "Insults or threats"),
+    "Чужие данные или фейк" to Pair("Чужі дані або фейк", "Fake profile or someone else's data"),
+    "Неприемлемое содержание" to Pair("Неприйнятний вміст", "Inappropriate content"),
+    "Другое" to Pair("Інше", "Other"),
+    "Просто заблокировать" to Pair("Просто заблокувати", "Just block"),
+    "Забыли пароль?" to Pair("Забули пароль?", "Forgot your password?"),
+    "Введите почту выше, чтобы сбросить пароль" to Pair("Введіть пошту вище, щоб скинути пароль", "Enter your email above to reset your password"),
+    "Письмо для сброса пароля отправлено. Проверьте почту и папку «Спам»" to Pair("Лист для скидання пароля надіслано. Перевірте пошту та папку «Спам»", "Password reset email sent. Check your inbox and spam folder"),
+    "Пока никого нет. Пригласите друзей!" to Pair("Поки нікого немає. Запросіть друзів!", "No one here yet. Invite your friends!"),
+    "Восстановление пароля" to Pair("Відновлення пароля", "Password recovery"),
+    "Введите почту, с которой вы регистрировались. Мы отправим на неё ссылку для нового пароля." to Pair("Введіть пошту, з якою ви реєструвалися. Ми надішлемо на неї посилання для нового пароля.", "Enter the email you signed up with. We'll send you a link to set a new password."),
+    "Отправить" to Pair("Надіслати", "Send"),
+    "Отправить повторно через %d с" to Pair("Надіслати ще раз через %d с", "Send again in %d s"),
+    "Отправляем…" to Pair("Надсилаємо…", "Sending…"),
+    "Введите почту" to Pair("Введіть пошту", "Enter your email"),
+    "Письмо отправлено на %s. Откройте ссылку в нём один раз и задайте новый пароль." to Pair("Лист надіслано на %s. Відкрийте посилання в ньому один раз і задайте новий пароль.", "Email sent to %s. Open the link once and set a new password."),
+    "Назад ко входу" to Pair("Назад до входу", "Back to sign in"),
+    "Откройте только последнее письмо: каждая новая ссылка отменяет прежнюю, а работает она один раз. Если письма нет, загляните в «Спам». Если Gmail предлагает перевести письмо, откройте оригинал." to Pair("Відкрийте лише останній лист: кожне нове посилання скасовує попереднє, а працює воно один раз. Якщо листа немає, зазирніть у «Спам». Якщо Gmail пропонує перекласти лист, відкрийте оригінал.", "Open only the latest email: each new link cancels the previous one, and it works once. If it's missing, check Spam. If Gmail offers to translate the email, open the original."),
+    "Нет соединения с интернетом" to Pair("Немає з'єднання з інтернетом", "No internet connection"),
+    "Некорректный адрес почты" to Pair("Некоректна адреса пошти", "Invalid email address"),
+    "Неверная почта или пароль. Если вы регистрировались через Google, нажмите «Войти через Google»." to Pair("Невірна пошта або пароль. Якщо ви реєструвалися через Google, натисніть «Увійти через Google».", "Wrong email or password. If you signed up with Google, tap “Sign in with Google”."),
+    "Эта почта уже зарегистрирована. Нажмите «Войти» или «Забыли пароль?»." to Pair("Ця пошта вже зареєстрована. Натисніть «Увійти» або «Забули пароль?».", "This email is already registered. Tap “Sign in” or “Forgot your password?”."),
+    "Слишком простой пароль: нужно не меньше 6 знаков" to Pair("Занадто простий пароль: потрібно щонайменше 6 символів", "Password too weak: use at least 6 characters"),
+    "Слишком много попыток. Подождите несколько минут." to Pair("Забагато спроб. Зачекайте кілька хвилин.", "Too many attempts. Please wait a few minutes."),
+    "Вход по почте выключен в настройках Firebase (Authentication → Sign-in method → Email/Password)." to Pair("Вхід через пошту вимкнено в налаштуваннях Firebase (Authentication → Sign-in method → Email/Password).", "Email sign-in is turned off in Firebase settings (Authentication → Sign-in method → Email/Password)."),
+    "Регистрация по почте" to Pair("Реєстрація через пошту", "Sign up with email"),
+    "Повторите пароль" to Pair("Повторіть пароль", "Repeat password"),
+    "Пароли не совпадают" to Pair("Паролі не збігаються", "Passwords don't match"),
+    "Создать аккаунт" to Pair("Створити акаунт", "Create account"),
+    "Создать аккаунт с помощью почты" to Pair("Створити акаунт за допомогою пошти", "Create an account with email"),
+    "Первый вход через Google создаст аккаунт автоматически" to Pair("Перший вхід через Google створить акаунт автоматично", "Your first Google sign-in creates an account automatically"),
+    "или" to Pair("або", "or"),
+    "Показать" to Pair("Показати", "Show"),
+    "Скрыть" to Pair("Сховати", "Hide"),
+    "Нажмите, чтобы вернуться" to Pair("Натисніть, щоб повернутися", "Tap to turn back"),
+    "Описание" to Pair("Опис", "Description"),
+    "Совместимость" to Pair("Сумісність", "Compatibility"),
+    "Луна сегодня" to Pair("Місяць сьогодні", "Moon today"),
+    "Накшатра Луны: %s · Луна в %s" to Pair("Накшатра Місяця: %s · Місяць у %s", "Moon nakshatra: %s · Moon in %s"),
+    "Тара дня: %s" to Pair("Тара дня: %s", "Day's tara: %s"),
+    "Благоприятный день" to Pair("Сприятливий день", "Favorable day"),
+    "Непростой день" to Pair("Непростий день", "Challenging day"),
+    "Нейтральный день" to Pair("Нейтральний день", "Neutral day"),
+    "Расчёт по традиции Тара-бала: это ориентир, а не гарантия" to Pair("Розрахунок за традицією Тара-бала: це орієнтир, а не гарантія", "Based on the Tara Bala tradition: a guide, not a guarantee"),
+    "Зелёным: ваши планеты и UL" to Pair("Зеленим: ваші планети та UL", "Green: your planets and UL"),
+    "Нажмите, чтобы повернуть" to Pair("Натисніть, щоб повернути", "Tap to flip"),
+    "Сообщения исчезают через 3 дня" to Pair("Повідомлення зникають через 3 дні", "Messages disappear after 3 days"),
+    "Чёрный список" to Pair("Чорний список", "Blacklist"),
+    "Вернуть" to Pair("Повернути", "Restore"),
+    "Убрать из чёрного списка?" to Pair("Прибрати з чорного списку?", "Remove from the blacklist?"),
+    "Удалить аккаунт" to Pair("Видалити акаунт", "Delete account"),
+    "Удалить аккаунт навсегда?" to Pair("Видалити акаунт назавжди?", "Delete your account forever?"),
+    "Все ваши данные будут удалены навсегда: анкета, симпатии, пары и сообщения. Это нельзя отменить." to Pair("Усі ваші дані буде видалено назавжди: анкета, симпатії, пари та повідомлення. Це неможливо скасувати.", "All your data will be deleted forever: profile, likes, matches and messages. This cannot be undone."),
+    "Для подтверждения нужно будет ещё раз выбрать ваш аккаунт Google." to Pair("Для підтвердження потрібно буде ще раз обрати ваш акаунт Google.", "To confirm, you'll need to pick your Google account again."),
+    "Удалить навсегда" to Pair("Видалити назавжди", "Delete forever"),
+    "Удаляем данные…" to Pair("Видаляємо дані…", "Deleting data…"),
+    "Не всё удалось удалить, попробуйте ещё раз" to Pair("Не все вдалося видалити, спробуйте ще раз", "Not everything was deleted, please try again"))
